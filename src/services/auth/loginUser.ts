@@ -72,20 +72,21 @@ export const loginUser = async (_currentState: any, formData: FormData) => {
       throw new Error("Tokens not found in cookies!");
     }
 
+    const isProd = process.env.NODE_ENV === "production";
+
     await setCookie("accessToken", accessTokenObject.accessToken, {
-      secure: true,
+      secure: isProd,
       httpOnly: true,
-      maxAge: parseInt(accessTokenObject["Max-Age"]) || 1000 * 60 * 60 * 24,
-      sameSite: accessTokenObject["SameSite"] || "None",
+      maxAge: parseInt(accessTokenObject["Max-Age"]) || 60 * 15,
+      sameSite: isProd ? "none" : "lax",
       path: accessTokenObject.Path || "/",
     });
 
     await setCookie("refreshToken", refreshTokenObject.refreshToken, {
-      secure: true,
+      secure: isProd,
       httpOnly: true,
-      maxAge:
-        parseInt(refreshTokenObject["Max-Age"]) || 1000 * 60 * 60 * 24 * 7,
-      sameSite: refreshTokenObject["SameSite"] || "None",
+      maxAge: parseInt(refreshTokenObject["Max-Age"]) || 60 * 60 * 24 * 7,
+      sameSite: isProd ? "none" : "lax",
       path: refreshTokenObject.Path || "/",
     });
 

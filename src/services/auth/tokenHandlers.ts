@@ -9,15 +9,13 @@ export const setCookie = async (
   options: Partial<ResponseCookie> = {}
 ) => {
   const cookieStore = await cookies();
-  
+  const isProd = process.env.NODE_ENV === "production";
+
   const defaultOptions: Partial<ResponseCookie> = {
-    // To send cross-site cookies with SameSite=None, they *must* be Secure.
-    // So, force secure: true if sameSite is none.
-    secure: true,
+    secure: isProd,
     httpOnly: true,
-    sameSite: "none", // Allow cross-site requests to send cookies
+    sameSite: isProd ? "none" : "lax",
     path: "/",
-    // domain: process.env.NODE_ENV === "development" ? "localhost" : undefined, // Specify domain for consistency
   };
 
   cookieStore.set(key, value, { ...defaultOptions, ...options });
@@ -28,8 +26,7 @@ export const getCookie = async (key: string): Promise<string | null> => {
     const cookieStore = await cookies();
     const cookie = cookieStore.get(key);
     return cookie?.value || null;
-  } catch (error) {
-    console.error("Error getting cookie:", error);
+  } catch {
     return null;
   }
 };
@@ -38,8 +35,8 @@ export const deleteCookie = async (key: string) => {
   try {
     const cookieStore = await cookies();
     cookieStore.delete(key);
-  } catch (error) {
-    console.error("Error deleting cookie:", error);
+  } catch {
+    // Ignore cookie delete errors in read-only contexts
   }
 };
 

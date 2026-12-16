@@ -13,28 +13,26 @@ import {
 } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { createBooking } from "@/services/booking/booking.service";
-import { serverFetch } from "@/lib/server-fetch";
+import { createSingleBooking } from "@/actions/booking";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import { useUser } from "@/context/UserContext";
 
 interface BookingWidgetProps {
   listing: {
     id: string;
     price: number;
-    duration: number;
+    duration: number | string;
     maxGroupSize: number;
     guide: { id: string };
     location?: string;
     meetingPoint?: string;
-  } & any;
-  accessToken?: string;
+    title?: string;
+    images?: string[];
+  };
 }
 
-export default function BookingWidget({
-  listing,
-  accessToken,
-}: BookingWidgetProps) {
+export default function BookingWidget({ listing }: BookingWidgetProps) {
   const [date, setDate] = useState<Date | undefined>();
   const [groupSize, setGroupSize] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -48,6 +46,7 @@ export default function BookingWidget({
 
   const router = useRouter();
   const { addToCart } = useCart();
+  const { user } = useUser();
 
   useEffect(() => {
     const fetchAvailability = async () => {
@@ -56,24 +55,25 @@ export default function BookingWidget({
         return;
       }
       try {
-        const res = await serverFetch.get(
-          `/bookings/slots/${listing.id}?date=${date.toISOString()}`
+        const baseUrl = `${process.env.NEXT_PUBLIC_BASE_API_URL}/api/v1`;
+        const res = await fetch(
+          `${baseUrl}/bookings/slots/${listing.id}?date=${date.toISOString()}`
         );
         if (res.ok) {
-           const json = await res.json();
-           if (json.data) {
-             setAvailability(json.data);
-             if (json.data.available < groupSize) {
-                setGroupSize(Math.max(1, json.data.available)); 
-             }
-           }
+          const json = await res.json();
+          if (json.data) {
+            setAvailability(json.data);
+            if (json.data.available < groupSize) {
+              setGroupSize(Math.max(1, json.data.available));
+            }
+          }
         }
-      } catch (error) {
-        console.error("Failed to fetch availability", error);
+      } catch {
         setAvailability(null);
       }
     };
     fetchAvailability();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, listing.id]);
 
   const basePrice = listing?.price * groupSize;
@@ -117,7 +117,7 @@ export default function BookingWidget({
       date: date.toISOString(),
       groupSize,
       totalPrice,
-      tourDuration
+      tourDuration: Number(tourDuration) || 1
     });
     toast.success("Added to cart!");
   };
@@ -127,7 +127,7 @@ export default function BookingWidget({
       toast.error("Please select a date");
       return;
     }
-    if (!accessToken) {
+    if (!user) {
       toast.error("You must be logged in to book.");
       router.push("/login?redirect=/tours/" + listing.id);
       return;
@@ -138,14 +138,17 @@ export default function BookingWidget({
       const bookingDate = new Date(date);
       bookingDate.setHours(12, 0, 0, 0);
 
-      const bookingResult = await createBooking(
-        {
-          listingId: listing.id,
-          date: bookingDate.toISOString(),
-          groupSize: groupSize,
-        },
-        accessToken
-      );
+      const bookingResult = await createSingleBooking({
+        listingId: listing.id,
+        date: bookingDate.toISOString(),
+        groupSize: groupSize,
+      });
+
+      if (bookingResult?.requiresAuth) {
+        toast.error(bookingResult.message || "You must be logged in to book.");
+        router.push("/login?redirect=/tours/" + listing.id);
+        return;
+      }
 
       if (!bookingResult.success) {
         toast.error(bookingResult.message || "Booking failed");

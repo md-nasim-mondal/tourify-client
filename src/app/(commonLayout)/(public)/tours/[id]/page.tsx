@@ -5,7 +5,6 @@ import BookingWidget from "@/components/modules/tours/BookingWidget";
 import { getSingleListing, getListings } from "@/services/listing/listing.service";
 import { serverFetch } from "@/lib/server-fetch";
 import ReviewList from "@/components/modules/reviews/ReviewList";
-import { getCookie } from "@/services/auth/tokenHandlers";
 import ListingCard from "@/components/modules/listing/ListingCard";
 import { Button } from "@/components/ui/button";
 
@@ -51,7 +50,6 @@ export default async function TourPage({ params }: TourPageProps) {
   const { id } = await params;
   const { data: listing } = await getSingleListing(id);
   const reviews = await getReviews(id);
-  const accessToken = await getCookie("accessToken");
 
   // Fetch suggested listings (same category)
   const { data: suggestedListingsData } = await getListings({
@@ -106,7 +104,7 @@ export default async function TourPage({ params }: TourPageProps) {
 
           {/* Booking Sidebar */}
           <div className="lg:col-span-1">
-            <BookingWidget accessToken={accessToken as string} listing={listing} />
+            <BookingWidget listing={listing} />
           </div>
         </div>
 

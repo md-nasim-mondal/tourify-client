@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle, AlertCircle, ArrowLeft } from "lucide-react";
-import { serverFetch } from "@/lib/server-fetch";
 import { toast } from "sonner";
 import Link from "next/link";
 
@@ -13,6 +12,7 @@ export default function VerifyEmailClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const email = searchParams.get("email");
 
   const [isLoading, setIsLoading] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
@@ -21,16 +21,19 @@ export default function VerifyEmailClient() {
   useEffect(() => {
     const verifyEmailToken = async () => {
       if (!token) {
-        setError("No verification token provided");
         return;
       }
 
       setIsLoading(true);
       try {
-        const res = await serverFetch.post("/auth/verify-email", {
-          body: JSON.stringify({ token }),
-          headers: { "Content-Type": "application/json" },
-        });
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BASE_API_URL}/api/v1/auth/verify-email`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token }),
+          }
+        );
 
         const result = await res.json();
 
@@ -144,8 +147,9 @@ export default function VerifyEmailClient() {
             {!isLoading && !isVerified && !error && (
               <div className='text-center'>
                 <p className='text-gray-600 mb-4'>
-                  No verification token found. Please check your email for the
-                  verification link.
+                  {email
+                    ? `We sent a verification link to ${email}. Please check your inbox.`
+                    : "No verification token found. Please check your email for the verification link."}
                 </p>
                 <Link href='/register'>
                   <Button variant='outline' className='w-full'>

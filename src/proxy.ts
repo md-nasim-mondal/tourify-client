@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { envVariables } from "./lib/env";
 import jwt, { JwtPayload } from "jsonwebtoken";
+import { parse } from "cookie";
 import {
   getDefaultDashboardRoute,
   getRouteOwner,
@@ -13,11 +13,13 @@ import { deleteCookie, getCookie } from "./services/auth/tokenHandlers";
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const accessToken = await getCookie("accessToken");
+  const isProd = process.env.NODE_ENV === "production";
 
   let userRole: UserRole | null = null;
   let isTokenValid = false;
+  let refreshedAccessToken: string | null = null;
+  let refreshedRefreshToken: string | null = null;
 
-  // Validate token if exists
   if (accessToken) {
     try {
       const verifiedToken = jwt.verify(
@@ -27,10 +29,9 @@ export async function proxy(request: NextRequest) {
 
       userRole = verifiedToken.role;
       isTokenValid = true;
-    } catch (error: any) {
-      // Token is expired or invalid
-      if (error.name === "TokenExpiredError") {
-        // Try to refresh token
+    } catch (error: unknown) {
+      const errName = error instanceof Error ? error.name : "";
+      if (errName === "TokenExpiredError") {
         try {
           const refreshToken = await getCookie("refreshToken");
           if (refreshToken) {
@@ -40,53 +41,52 @@ export async function proxy(request: NextRequest) {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
-                  Authorization: `Bearer ${refreshToken}`,
+                  Cookie: `refreshToken=${refreshToken}`,
                 },
               }
             );
 
             if (refreshResponse.ok) {
               const refreshData = await refreshResponse.json();
-              if (refreshData.success && refreshData.data?.accessToken) {
-                // Store new token in cookie for subsequent requests
-                const response = NextResponse.next();
-                response.cookies.set({
-                  name: "accessToken",
-                  value: refreshData.data.accessToken,
-                  httpOnly: true,
-                  secure: process.env.NODE_ENV === "production",
-                  sameSite: "lax",
-                  maxAge: 60 * 60 * 24,
-                  path: "/",
-                });
+              const newAccess = refreshData?.data?.accessToken as
+                | string
+                | undefined;
 
-                // Decode new token to get role
+              if (refreshData?.success && newAccess) {
                 const newToken = jwt.verify(
-                  refreshData.data.accessToken,
+                  newAccess,
                   envVariables.JWT_SECRET as string
                 ) as JwtPayload;
+
                 userRole = newToken.role;
                 isTokenValid = true;
+                refreshedAccessToken = newAccess;
+
+                const setCookies = refreshResponse.headers.getSetCookie();
+                for (const raw of setCookies) {
+                  const parsed = parse(raw);
+                  if (parsed.refreshToken) {
+                    refreshedRefreshToken = parsed.refreshToken;
+                  }
+                }
               }
             }
           }
-        } catch (refreshError) {
-          console.error("Token refresh failed:", refreshError);
+        } catch {
+          // Refresh failed
         }
       }
 
-      // If refresh failed or token is invalid
       if (!isTokenValid) {
         await deleteCookie("accessToken");
         await deleteCookie("refreshToken");
 
-        if (process.env.NODE_ENV === "development") {
-          console.log("Auth error:", error.message);
+        const routerOwnerOnErr = getRouteOwner(pathname);
+        if (routerOwnerOnErr !== null) {
+          const loginUrl = new URL("/login", request.url);
+          loginUrl.searchParams.set("redirect", pathname);
+          return NextResponse.redirect(loginUrl);
         }
-
-        const loginUrl = new URL("/login", request.url);
-        loginUrl.searchParams.set("redirect", pathname);
-        return NextResponse.redirect(loginUrl);
       }
     }
   }
@@ -94,19 +94,47 @@ export async function proxy(request: NextRequest) {
   const routerOwner = getRouteOwner(pathname);
   const isAuth = isAuthRoute(pathname);
 
+  const attachRefreshedCookies = (res: NextResponse) => {
+    if (refreshedAccessToken) {
+      res.cookies.set({
+        name: "accessToken",
+        value: refreshedAccessToken,
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
+        maxAge: 60 * 15,
+        path: "/",
+      });
+    }
+    if (refreshedRefreshToken) {
+      res.cookies.set({
+        name: "refreshToken",
+        value: refreshedRefreshToken,
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
+        maxAge: 60 * 60 * 24 * 7,
+        path: "/",
+      });
+    }
+    return res;
+  };
+
   // Rule 1: Logged in user trying to access auth pages
   if (isTokenValid && isAuth && userRole) {
-    return NextResponse.redirect(
-      new URL(getDefaultDashboardRoute(userRole), request.url)
+    return attachRefreshedCookies(
+      NextResponse.redirect(
+        new URL(getDefaultDashboardRoute(userRole), request.url)
+      )
     );
   }
 
   // Rule 2: Open public routes
   if (routerOwner === null) {
-    return NextResponse.next();
+    return attachRefreshedCookies(NextResponse.next());
   }
 
-  // If no valid token/role found for protected routes
+  // Protected route without valid session
   if (!isTokenValid || !userRole) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
@@ -115,7 +143,7 @@ export async function proxy(request: NextRequest) {
 
   // Rule 3: Common protected routes
   if (routerOwner === "COMMON") {
-    return NextResponse.next();
+    return attachRefreshedCookies(NextResponse.next());
   }
 
   // Rule 4: Role-based protected routes
@@ -124,18 +152,19 @@ export async function proxy(request: NextRequest) {
     routerOwner === "GUIDE" ||
     routerOwner === "TOURIST"
   ) {
-    // Allow SUPER_ADMIN to access ADMIN routes
     if (
       userRole !== routerOwner &&
       !(routerOwner === "ADMIN" && userRole === "SUPER_ADMIN")
     ) {
-      return NextResponse.redirect(
-        new URL(getDefaultDashboardRoute(userRole), request.url)
+      return attachRefreshedCookies(
+        NextResponse.redirect(
+          new URL(getDefaultDashboardRoute(userRole), request.url)
+        )
       );
     }
   }
 
-  return NextResponse.next();
+  return attachRefreshedCookies(NextResponse.next());
 }
 
 export const config = {

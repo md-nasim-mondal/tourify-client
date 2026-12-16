@@ -47,16 +47,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
     fetchUser();
   }, [pathname]);
 
-  useEffect(() => {
-    const handleGlobalClick = () => {
-      fetchUser();
-    };
-    window.addEventListener("click", handleGlobalClick);
-    return () => {
-      window.removeEventListener("click", handleGlobalClick);
-    };
-  }, []);
-
   const logout = async () => {
     try {
       await logoutUser();
