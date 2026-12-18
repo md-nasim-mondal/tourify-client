@@ -44,7 +44,20 @@ export function UserProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    fetchUser();
+    let active = true;
+    getUserInfo()
+      .then((userInfo) => {
+        if (active) setUser(userInfo);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch user info", error);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   const logout = async () => {

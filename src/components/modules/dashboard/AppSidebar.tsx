@@ -156,7 +156,7 @@ export default function AppSidebar() {
     (l) => user && user.role && l.roles.includes(user.role)
   );
 
-  const SidebarContent = () => (
+  const sidebarContent = (
     <div className='flex h-full flex-col gap-4 h-screen overflow-y-auto sticky top-0'>
       <div className='flex h-14 items-center border-b px-6'>
         <Link href='/' className='flex items-center gap-2 font-semibold'>
@@ -230,13 +230,13 @@ export default function AppSidebar() {
           </Button>
         </SheetTrigger>
         <SheetContent side="left" className="p-0 w-[280px]">
-          <SidebarContent />
+          {sidebarContent}
         </SheetContent>
       </Sheet>
 
       {/* Desktop Sidebar */}
       <aside className='hidden border-r bg-white md:block md:w-[280px]'>
-        <SidebarContent />
+        {sidebarContent}
       </aside>
     </>
   );

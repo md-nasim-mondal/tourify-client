@@ -59,7 +59,7 @@ export default function TourDetails({ listing }: TourDetailsProps) {
     <div className="space-y-6">
       {/* Interactive Image Gallery */}
       <div className="space-y-4">
-        <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden rounded-2xl border border-border/50 shadow-sm">
+        <div className="relative h-100 md:h-125 w-full overflow-hidden rounded-2xl border border-border/50 shadow-sm">
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedImage}
