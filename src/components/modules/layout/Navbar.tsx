@@ -26,6 +26,7 @@ export default function Navbar() {
     { href: "/", label: "Home" },
     { href: "/explore", label: "Explore Tours" },
     { href: "/destinations", label: "Destinations" },
+    { href: "/planner", label: "Trip Planner" },
     { href: "/about", label: "About" },
     { href: "/contact", label: "Contact" },
   ];

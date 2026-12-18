@@ -64,3 +64,25 @@ export const releasePayout = async (formData: FormData) => {
     };
   }
 };
+
+export const refundPayment = async (formData: FormData) => {
+  const paymentId = String(formData.get("paymentId") || "");
+  const reason = String(formData.get("reason") || "Admin initiated refund");
+  try {
+    const res = await serverFetch.post(`/payments/${encodeURIComponent(paymentId)}/refund`, {
+      body: JSON.stringify({ reason }),
+      headers: { "Content-Type": "application/json" },
+    });
+    const result = await res.json();
+    if (result.success) {
+      revalidatePath("/dashboard/admin/payments");
+      revalidatePath("/dashboard/admin/bookings");
+    }
+    return result;
+  } catch (err: any) {
+    return {
+      success: false,
+      message: err.message || "Failed to refund payment.",
+    };
+  }
+};

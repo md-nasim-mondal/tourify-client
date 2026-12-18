@@ -1,0 +1,28 @@
+name: Tourify Client CI
+
+on:
+  push:
+    branches: [main, feat/tourify-rebuild]
+  pull_request:
+    branches: [main, feat/tourify-rebuild]
+
+jobs:
+  lint-typecheck-build:
+    runs-on: ubuntu-latest
+
+    env:
+      NEXT_PUBLIC_BASE_API_URL: http://localhost:5000
+      JWT_SECRET: ci-test-jwt-secret-key-minimum-32-chars
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run build

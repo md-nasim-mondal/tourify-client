@@ -22,6 +22,7 @@ type User = {
   name: string;
   role: string;
   status: string;
+  guideVerificationStatus?: string;
 };
 
 interface PageProps {
@@ -92,7 +93,21 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant='outline'>{user.role}</Badge>
+                    <div className="flex flex-col gap-1 items-start">
+                      <Badge variant='outline'>{user.role}</Badge>
+                      {user.role === "GUIDE" && user.guideVerificationStatus && (
+                        <Badge
+                          variant={
+                            user.guideVerificationStatus === "VERIFIED"
+                              ? "default"
+                              : "secondary"
+                          }
+                          className="text-[11px]"
+                        >
+                          {user.guideVerificationStatus}
+                        </Badge>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <Badge

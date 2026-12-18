@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { updateUser } from "@/services/user/updateUser";
+import { updateUser, verifyGuideUser } from "@/services/user/updateUser";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -11,6 +11,7 @@ type UserManagementActionsProps = {
         id: string;
         role: string;
         status: string;
+        guideVerificationStatus?: string;
     }
 };
 
@@ -20,7 +21,7 @@ const STATUSES = ["ACTIVE", "BLOCKED", "DELETED"];
 export default function UserManagementActions({ user }: UserManagementActionsProps) {
     const [role, setRole] = useState(user.role);
     const [status, setStatus] = useState(user.status);
-    const [isLoading, setIsLoading] = useState<"role" | "status" | null>(null);
+    const [isLoading, setIsLoading] = useState<"role" | "status" | "verify" | null>(null);
 
     const handleUpdateRole = async () => {
         setIsLoading("role");
@@ -42,6 +43,17 @@ export default function UserManagementActions({ user }: UserManagementActionsPro
         } else {
             toast.error(result.message);
             setStatus(user.status); // Revert on failure
+        }
+        setIsLoading(null);
+    };
+
+    const handleVerifyGuide = async (nextStatus: "VERIFIED" | "REJECTED") => {
+        setIsLoading("verify");
+        const result = await verifyGuideUser(user.id, nextStatus);
+        if (result.success) {
+            toast.success(result.message);
+        } else {
+            toast.error(result.message);
         }
         setIsLoading(null);
     };
@@ -74,6 +86,32 @@ export default function UserManagementActions({ user }: UserManagementActionsPro
                     {isLoading === 'status' ? '...' : 'Set Status'}
                 </Button>
             </div>
+            {user.role === "GUIDE" && (
+                <div className="flex items-center gap-1.5">
+                    {user.guideVerificationStatus !== "VERIFIED" && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                            disabled={isLoading === "verify"}
+                            onClick={() => handleVerifyGuide("VERIFIED")}
+                        >
+                            Verify Guide
+                        </Button>
+                    )}
+                    {user.guideVerificationStatus !== "REJECTED" && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-rose-300 text-rose-700 hover:bg-rose-50"
+                            disabled={isLoading === "verify"}
+                            onClick={() => handleVerifyGuide("REJECTED")}
+                        >
+                            Reject
+                        </Button>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

@@ -98,6 +98,12 @@ export default function AppSidebar() {
       roles: ["GUIDE"],
     },
     {
+      href: "/dashboard/guide/availability",
+      label: "Availability",
+      icon: CalendarCheck,
+      roles: ["GUIDE"],
+    },
+    {
       href: "/dashboard/admin",
       label: "Dashboard",
       icon: LayoutDashboard,
@@ -125,6 +131,12 @@ export default function AppSidebar() {
       href: "/dashboard/admin/payments",
       label: "Payments",
       icon: CreditCard,
+      roles: ["ADMIN", "SUPER_ADMIN"],
+    },
+    {
+      href: "/dashboard/admin/audit-logs",
+      label: "Audit Logs",
+      icon: ListChecks,
       roles: ["ADMIN", "SUPER_ADMIN"],
     },
     // Common

@@ -5,17 +5,19 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default async function AdminDashboardHomePage() {
-  const [usersRes, listingsRes, bookingsRes, paymentsRes] = await Promise.all([
+  const [usersRes, listingsRes, bookingsRes, paymentsRes, metaRes] = await Promise.all([
     serverFetch.get(`/users?limit=5`),
     serverFetch.get(`/listings?limit=5`),
     serverFetch.get(`/bookings?limit=5`),
     serverFetch.get(`/payments?limit=100`),
+    serverFetch.get(`/meta`),
   ]);
 
   const usersJson = await usersRes.json();
   const listingsJson = await listingsRes.json();
   const bookingsJson = await bookingsRes.json();
   const paymentsJson = await paymentsRes.json();
+  const metaJson = await metaRes.json();
 
   const users: { id: string; email: string; name: string; role: string }[] =
     usersJson?.data || [];
@@ -26,11 +28,15 @@ export default async function AdminDashboardHomePage() {
   const payments: { id: string; status: string; amount?: number }[] =
     paymentsJson?.data || [];
 
-  const totalUsers = usersJson?.meta?.total || 0;
-  const totalListings = listingsJson?.meta?.total || 0;
-  const totalBookings = bookingsJson?.meta?.total || 0;
+  const totalUsers = metaJson?.data?.totalUsers ?? usersJson?.meta?.total ?? 0;
+  const totalListings = metaJson?.data?.totalListings ?? listingsJson?.meta?.total ?? 0;
+  const totalBookings = metaJson?.data?.totalBookings ?? bookingsJson?.meta?.total ?? 0;
   const totalPayments = paymentsJson?.meta?.total || 0;
-  const revenue = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+  const revenue =
+    metaJson?.data?.totalRevenue ??
+    payments
+      .filter((p) => p.status === "PAID")
+      .reduce((sum, p) => sum + (p.amount || 0), 0);
 
   return (
     <div className='max-w-7xl mx-auto py-8 px-4 space-y-8'>

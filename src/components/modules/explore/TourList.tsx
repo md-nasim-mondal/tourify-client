@@ -66,7 +66,7 @@ export default function TourList({ listingsData }: TourListProps) {
         </div>
         <h3 className='text-2xl font-bold text-foreground'>No tours found</h3>
         <p className='mt-2 text-muted-foreground max-w-md'>
-          We couldn't find any tours matching your criteria. Try adjusting your filters or search term.
+          We couldn&apos;t find any tours matching your criteria. Try adjusting your filters or search term.
         </p>
         <Button 
           variant="outline" 

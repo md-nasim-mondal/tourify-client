@@ -39,7 +39,14 @@ export default async function AdminListingsPage() {
           </TableHeader>
           <TableBody>
             {listings?.length > 0 ? (
-              listings.map((listing: any) => (
+              listings.map((listing: {
+                id: string;
+                title: string;
+                location: string;
+                price: number;
+                status: string;
+                guide?: { name?: string; photo?: string };
+              }) => (
                 <TableRow key={listing.id}>
                   <TableCell>
                     <div className='font-medium'>{listing.title}</div>
