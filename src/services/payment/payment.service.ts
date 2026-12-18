@@ -30,17 +30,17 @@ export const initiatePayment = async (formData: FormData) => {
 
 export const confirmStripePayment = async (sessionId: string) => {
   try {
-    const res = await serverFetch.post(`/payments/stripe/confirm`, {
-      body: JSON.stringify({ sessionId }),
-      headers: { "Content-Type": "application/json" },
-    });
+    const res = await serverFetch.get(
+      `/payments/stripe/session/${encodeURIComponent(sessionId)}`,
+      { cache: "no-store" }
+    );
     const result = await res.json();
     return result;
   } catch (error: any) {
     return {
       success: false,
       message:
-        error.message || "An error occurred during payment confirmation.",
+        error.message || "An error occurred during payment verification.",
     };
   }
 };
