@@ -7,12 +7,12 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className='flex min-h-screen bg-gray-50/50'>
+    <div className="flex min-h-screen flex-col md:flex-row bg-slate-50/70">
       <AppSidebar />
-      <main className='flex-1 overflow-y-auto w-full'>
-          <div className="p-4 md:p-8 pt-16 md:pt-8 w-full max-w-7xl mx-auto">
-             {children}
-          </div>
+      <main className="flex-1 min-w-0">
+        <div className="p-4 sm:p-6 md:p-8 w-full max-w-7xl mx-auto">
+          {children}
+        </div>
       </main>
     </div>
   );
