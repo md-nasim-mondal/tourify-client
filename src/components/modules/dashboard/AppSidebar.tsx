@@ -233,25 +233,34 @@ export default function AppSidebar() {
 
   return (
     <>
-      {/* Mobile Sidebar Trigger */}
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetTrigger asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            className="md:hidden fixed top-4 left-4 z-50"
-          >
-            <Menu className="h-5 w-5" />
-            <span className="sr-only">Toggle Menu</span>
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="p-0 w-70">
-          {sidebarContent}
-        </SheetContent>
-      </Sheet>
+      {/* Mobile Sticky Top Bar */}
+      <header className="md:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-white/95 backdrop-blur px-4">
+        <div className="flex items-center gap-3">
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="h-9 w-9">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle Menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="p-0 w-72">
+              {sidebarContent}
+            </SheetContent>
+          </Sheet>
+          <Link href="/" className="flex items-center gap-2 font-bold text-lg text-primary">
+            <MapPin className="h-5 w-5" />
+            <span>Tourify</span>
+          </Link>
+        </div>
+        {user?.role && (
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
+            {user.role.replace("_", " ")}
+          </span>
+        )}
+      </header>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden border-r bg-white md:block md:w-70">
+      <aside className="hidden border-r bg-white md:block md:w-70 shrink-0 md:sticky md:top-0 md:h-screen">
         {sidebarContent}
       </aside>
     </>
