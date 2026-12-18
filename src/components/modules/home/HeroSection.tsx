@@ -1,117 +1,122 @@
-"use client";
-
-import { MapPin, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, EffectFade, Pagination, Navigation } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/effect-fade";
-import "swiper/css/pagination";
-import "swiper/css/navigation";
+import Link from "next/link";
 import Image from "next/image";
+import { MapPin, ArrowRight, ShieldCheck, CalendarCheck, Compass } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const heroSlides = [
-  {
-    id: 1,
-    image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=2073&auto=format&fit=crop",
-    title: "Discover the Unseen World",
-    subtitle: "Connect with passionate local experts and experience cities like never before.",
-    highlight: "Unseen World"
-  },
-  {
-    id: 2,
-    image: "https://images.unsplash.com/photo-1533929736472-594e45db7154?q=80&w=2070&auto=format&fit=crop",
-    title: "Taste the Authentic Culture",
-    subtitle: "From street food to fine dining, explore the flavors that define a destination.",
-    highlight: "Authentic Flavors"
-  },
-  {
-    id: 3,
-    image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=2021&auto=format&fit=crop",
-    title: "Adventure Awaits You",
-    subtitle: "Find hidden gems and thrilling activities curated just for you.",
-    highlight: "True Adventure"
-  }
-];
+const HERO_CATEGORIES = ["Food", "Cultural", "History", "Photography", "Art", "Adventure"];
 
 export default function HeroSection() {
   return (
-    <section className="relative h-[600px] md:h-[700px] w-full overflow-hidden bg-slate-900">
-      <Swiper
-        spaceBetween={0}
-        centeredSlides={true}
-        effect={"fade"}
-        fadeEffect={{ crossFade: true }}
-        autoplay={{
-          delay: 5000,
-          disableOnInteraction: false,
-        }}
-        pagination={{
-          clickable: true,
-          dynamicBullets: true,
-        }}
-        modules={[Autoplay, EffectFade, Pagination, Navigation]}
-        className="h-full w-full"
-      >
-        {heroSlides.map((slide) => (
-          <SwiperSlide key={slide.id} className="relative h-full w-full">
-            <div className="absolute inset-0">
-               <Image 
-                  src={slide.image} 
-                  alt={slide.title} 
-                  fill 
-                  className="object-cover opacity-60"
-                  priority={slide.id === 1}
-               />
-               <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-transparent" />
-               <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-10" />
+    <section className="relative overflow-hidden border-b border-border bg-stone-50 dark:bg-slate-950">
+      <div className="container mx-auto px-4 py-14 md:py-20 lg:py-24">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Editorial Copy & Search */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+              <Compass className="h-3.5 w-3.5" />
+              Curated Local Experiences
             </div>
 
-            <div className="relative z-10 flex h-full items-center justify-center px-4 pt-20 text-center">
-              <div className="max-w-4xl animate-in fade-in zoom-in duration-700 slide-in-from-bottom-4">
-                  <h1 className="text-4xl font-extrabold tracking-tight text-white md:text-6xl lg:text-7xl drop-shadow-lg">
-                    {slide.title.replace(slide.highlight, "")}
-                    <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-teal-400 to-emerald-400">
-                      {slide.highlight}
-                    </span>
-                  </h1>
-                  <p className="mt-6 text-lg text-gray-200 md:text-2xl max-w-2xl mx-auto drop-shadow-md font-medium">
-                    {slide.subtitle}
-                  </p>
+            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl leading-[1.08]">
+              Explore cities through the people who{" "}
+              <span className="text-primary">actually live there.</span>
+            </h1>
+
+            <p className="max-w-xl text-base text-muted-foreground sm:text-lg leading-relaxed">
+              Book small-group walks, culinary crawls, and craft workshops directly with vetted local experts—backed by live slot availability and transparent pricing.
+            </p>
+
+            {/* Search Bar */}
+            <form
+              action="/explore"
+              method="GET"
+              className="mt-4 flex flex-col gap-2 rounded-xl border border-border bg-card p-2 shadow-sm sm:flex-row sm:items-center"
+            >
+              <div className="relative flex-1">
+                <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+                <input
+                  type="text"
+                  name="searchTerm"
+                  placeholder="Search a city, neighborhood, or interest..."
+                  aria-label="Search tours"
+                  className="w-full bg-transparent py-3 pl-10 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                />
+              </div>
+              <select
+                name="category"
+                aria-label="Category"
+                defaultValue=""
+                className="h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none sm:w-40"
+              >
+                <option value="">All Categories</option>
+                {HERO_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+              <Button type="submit" size="lg" className="h-11 px-6 font-semibold">
+                Explore Tours
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </form>
+
+            {/* Grounded Trust Pillars */}
+            <div className="flex flex-wrap items-center gap-6 pt-2 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                <span>Verified local guides</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CalendarCheck className="h-4 w-4 text-primary" />
+                <span>Real-time group capacity</span>
+              </div>
+              <Link
+                href="/destinations"
+                className="font-medium text-primary hover:underline"
+              >
+                Browse destinations →
+              </Link>
+            </div>
+          </div>
+
+          {/* Editorial Photography Grid */}
+          <div className="lg:col-span-5">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-border">
+                <Image
+                  src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=900&auto=format&fit=crop"
+                  alt="Kyoto wooden temple lane at dawn"
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 50vw, 25vw"
+                />
+              </div>
+              <div className="mt-6 space-y-3 sm:space-y-4">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border">
+                  <Image
+                    src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=900&auto=format&fit=crop"
+                    alt="Lisbon sunlit hillside street"
+                    fill
+                    priority
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 50vw, 25vw"
+                  />
+                </div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border">
+                  <Image
+                    src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=900&auto=format&fit=crop"
+                    alt="Istanbul Bosphorus waterfront"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 50vw, 25vw"
+                  />
+                </div>
               </div>
             </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
-
-      {/* Search Overlay - Positioned securely over the slider */}
-      <div className="absolute bottom-12 left-0 right-0 z-20 px-4 md:bottom-20">
-         <motion.div 
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="mx-auto max-w-3xl"
-         >
-            <form action="/explore" method="GET" className="relative group">
-               <div className="relative flex items-center p-2 bg-white/95 backdrop-blur-md dark:bg-slate-900/90 rounded-2xl shadow-2xl ring-1 ring-white/20 transition-all focus-within:ring-2 focus-within:ring-primary focus-within:scale-[1.01]">
-               <div className="flex-1 relative">
-                  <MapPin className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary" />
-                  <input
-                     type="text"
-                     name="searchTerm"
-                     placeholder="Where's your next adventure?"
-                     className="w-full bg-transparent py-4 pl-12 pr-4 text-lg outline-none placeholder:text-muted-foreground text-foreground"
-                     required
-                  />
-               </div>
-               <Button type="submit" size="lg" className="rounded-xl px-8 h-14 text-base font-bold shadow-lg hover:shadow-primary/50 hover:scale-105 transition-all duration-300 bg-primary hover:bg-primary/90">
-                  Explore Now
-                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-               </Button>
-               </div>
-            </form>
-         </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );

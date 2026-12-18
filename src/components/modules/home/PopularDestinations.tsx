@@ -1,104 +1,85 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { MapPin, ArrowRight } from "lucide-react";
+import { getDestinations } from "@/services/destination/destination.service";
 
-const destinations = [
-  {
-    name: "Tokyo",
-    country: "Japan",
-    tours: 245,
-    image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&auto=format&fit=crop",
-  },
-  {
-    name: "Paris",
-    country: "France",
-    tours: 189,
-    image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w-800&auto=format&fit=crop",
-  },
-  {
-    name: "Bali",
-    country: "Indonesia",
-    tours: 156,
-    image: "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=800&auto=format&fit=crop",
-  },
-  {
-    name: "New York",
-    country: "USA",
-    tours: 312,
-    image: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&auto=format&fit=crop",
-  },
-  {
-    name: "Istanbul",
-    country: "Turkey",
-    tours: 134,
-    image: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=800&auto=format&fit=crop",
-  },
-  {
-    name: "Bangkok",
-    country: "Thailand",
-    tours: 178,
-    image: "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?w=800&auto=format&fit=crop",
-  },
-];
+interface DestinationItem {
+  id: string;
+  name: string;
+  slug: string;
+  country: string;
+  description: string;
+  coverImage: string;
+  activeToursCount: number;
+}
 
-export default function PopularDestinations() {
+export default async function PopularDestinations() {
+  const destinations: DestinationItem[] = await getDestinations(true);
+
   return (
-    <section className="py-16 md:py-24 bg-linear-to-b from-white to-gray-50">
+    <section className="py-16 md:py-20 border-b border-border bg-card">
       <div className="container mx-auto px-4">
-        <div className="flex items-end justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-3xl font-bold text-gray-900 md:text-4xl">
-              Popular <span className="text-primary">Destinations</span>
-            </h2>
-            <p className="mt-2 text-gray-600">
-              Discover amazing tours in top travel destinations
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Destinations
             </p>
+            <h2 className="mt-1 text-3xl font-bold text-foreground md:text-4xl">
+              Where travelers are exploring
+            </h2>
           </div>
           <Link
             href="/destinations"
-            className="hidden text-primary hover:underline md:block"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
           >
-            View all →
+            View all destinations
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {destinations.map((dest) => (
-            <Link
-              key={dest.name}
-              href={`/explore?city=${encodeURIComponent(dest.name)}`}
-              className="group relative overflow-hidden rounded-2xl shadow-lg transition-transform hover:-translate-y-1"
-            >
-              <div className="relative h-64">
-                <Image
-                  src={dest.image}
-                  alt={dest.name}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-4 left-4 text-white">
-                  <div className="flex items-center gap-1">
-                    <MapPin className="h-4 w-4" />
-                    <span className="text-sm">{dest.country}</span>
-                  </div>
-                  <h3 className="text-xl font-bold">{dest.name}</h3>
-                  <p className="text-sm opacity-90">{dest.tours} tours available</p>
-                </div>
-              </div>
+
+        {destinations.length === 0 ? (
+          <div className="mt-10 rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            Destinations are being curated.{" "}
+            <Link href="/explore" className="text-primary underline">
+              Explore all active tours
             </Link>
-          ))}
-        </div>
-        
-        <div className="mt-8 text-center md:hidden">
-          <Link
-            href="/explore"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-white hover:bg-primary/90"
-          >
-            View All Destinations
-          </Link>
-        </div>
+            .
+          </div>
+        ) : (
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {destinations.slice(0, 6).map((dest) => (
+              <Link
+                key={dest.id}
+                href={`/destinations/${dest.slug}`}
+                className="group relative overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/50"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <Image
+                    src={dest.coverImage}
+                    alt={`${dest.name}, ${dest.country}`}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4 text-white">
+                    <div className="flex items-center gap-1 text-xs font-medium text-white/85">
+                      <MapPin className="h-3.5 w-3.5" />
+                      <span>{dest.country}</span>
+                    </div>
+                    <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                      <h3 className="text-xl font-bold">{dest.name}</h3>
+                      <span className="font-mono text-xs text-white/90">
+                        {dest.activeToursCount}{" "}
+                        {dest.activeToursCount === 1 ? "tour" : "tours"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

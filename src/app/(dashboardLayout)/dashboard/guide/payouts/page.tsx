@@ -18,6 +18,16 @@ export default async function GuidePayoutsPage() {
   // Adjusted for new API shape: data: { payments: [], totalEarnings: 0 }
   const payments = json?.data?.payments || [];
   const totalEarnings = json?.data?.totalEarnings || 0;
+  const pendingPayout = payments
+    .filter((p: { status: string; paymentGatewayData?: Record<string, unknown> | null }) =>
+      p.status === "PAID" && !(p.paymentGatewayData && "payoutReleasedAt" in p.paymentGatewayData)
+    )
+    .reduce((sum: number, p: { amount?: number }) => sum + (p.amount || 0), 0);
+  const releasedPayout = payments
+    .filter((p: { status: string; paymentGatewayData?: Record<string, unknown> | null }) =>
+      p.status === "PAID" && Boolean(p.paymentGatewayData && "payoutReleasedAt" in p.paymentGatewayData)
+    )
+    .reduce((sum: number, p: { amount?: number }) => sum + (p.amount || 0), 0);
 
   return (
     <div className='max-w-7xl mx-auto py-8 px-4 space-y-8'>
@@ -37,13 +47,22 @@ export default async function GuidePayoutsPage() {
             <p className='text-3xl font-bold'>${totalEarnings.toFixed(2)}</p>
           </CardContent>
         </Card>
-        <Card className="opacity-70">
+        <Card>
             <CardHeader>
                 <CardTitle>Pending Payout</CardTitle>
             </CardHeader>
             <CardContent>
-                <p className="text-3xl font-bold">$0.00</p>
-                <p className="text-sm text-muted-foreground">Payouts are processed weekly.</p>
+                <p className="text-3xl font-bold">${pendingPayout.toFixed(2)}</p>
+                <p className="text-sm text-muted-foreground">Awaiting admin release after trip completion.</p>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Released Payouts</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-3xl font-bold">${releasedPayout.toFixed(2)}</p>
+                <p className="text-sm text-muted-foreground">Settled to your guide account.</p>
             </CardContent>
         </Card>
       </div>
@@ -64,7 +83,16 @@ export default async function GuidePayoutsPage() {
           </TableHeader>
           <TableBody>
             {payments.length > 0 ? (
-              payments.map((p: any) => (
+              payments.map((p: {
+                id: string;
+                createdAt: string;
+                amount: number;
+                status: string;
+                booking?: {
+                  listing?: { title?: string };
+                  tourist?: { name?: string; email?: string };
+                };
+              }) => (
                 <TableRow key={p.id}>
                   <TableCell>
                     {new Date(p.createdAt).toLocaleDateString()}

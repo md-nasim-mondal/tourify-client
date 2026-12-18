@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { Suspense } from "react";
 import ExploreFilters from "@/components/modules/explore/ExploreFilters";
 import { getListings, getCategories, getLanguages } from "@/services/listing/listing.service";
-import ExploreContent from "@/components/modules/explore/ExploreContent";
+import ExploreContent, { type ExploreListing } from "@/components/modules/explore/ExploreContent";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,10 @@ interface ExplorePageProps {
 export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const params = await searchParams;
   
-  let listingsData: any = { data: [], meta: { total: 0, page: 1, limit: 12 } };
+  let listingsData: {
+    data: ExploreListing[];
+    meta: { total: number; page: number; limit: number };
+  } = { data: [], meta: { total: 0, page: 1, limit: 12 } };
   let categories: string[] = [];
   let languages: string[] = [];
 

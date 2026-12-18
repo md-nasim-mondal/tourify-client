@@ -44,18 +44,21 @@ export function UserProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    fetchUser();
-  }, [pathname]);
-
-  useEffect(() => {
-    const handleGlobalClick = () => {
-      fetchUser();
-    };
-    window.addEventListener("click", handleGlobalClick);
+    let active = true;
+    getUserInfo()
+      .then((userInfo) => {
+        if (active) setUser(userInfo);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch user info", error);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
-      window.removeEventListener("click", handleGlobalClick);
+      active = false;
     };
-  }, []);
+  }, [pathname]);
 
   const logout = async () => {
     try {

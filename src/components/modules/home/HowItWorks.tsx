@@ -1,55 +1,59 @@
-import { Search, Calendar, Star } from "lucide-react";
+import { Search, CalendarCheck, Star } from "lucide-react";
 
 const steps = [
   {
     icon: Search,
-    title: "Discover",
-    description: "Browse thousands of unique tours led by passionate local experts",
-    color: "from-blue-500 to-cyan-500",
+    title: "Discover authentic routes",
+    description:
+      "Search by city, language, price, or theme and inspect real guide credentials and traveler reviews.",
   },
   {
-    icon: Calendar,
-    title: "Book",
-    description: "Choose your preferred date and book instantly with secure payment",
-    color: "from-emerald-500 to-green-500",
+    icon: CalendarCheck,
+    title: "Book with live capacity",
+    description:
+      "Check available group spots for your exact date, request your slot, and pay securely via Stripe.",
   },
   {
     icon: Star,
-    title: "Experience",
-    description: "Enjoy authentic local experiences and create unforgettable memories",
-    color: "from-amber-500 to-orange-500",
+    title: "Experience & review",
+    description:
+      "Meet your guide at the confirmed meeting point, download your receipt, and leave a verified review.",
   },
 ];
 
 export default function HowItWorks() {
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-16 md:py-20 border-b border-border bg-card">
       <div className="container mx-auto px-4">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold text-gray-900 md:text-4xl">
-            How <span className="text-primary">Tourify</span> Works
-          </h2>
-          <p className="mt-4 text-gray-600">
-            Three simple steps to your perfect local experience
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            How It Works
           </p>
+          <h2 className="mt-1 text-3xl font-bold text-foreground md:text-4xl">
+            From discovery to local immersion
+          </h2>
         </div>
-        
-        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
           {steps.map((step, index) => (
-            <div key={step.title} className="relative">
-              {/* Step Number */}
-              <div className="absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-white text-lg font-bold text-primary shadow-lg">
-                {index + 1}
-              </div>
-              
-              {/* Card */}
-              <div className="rounded-2xl border border-gray-100 bg-white p-8 pt-12 shadow-lg transition-all hover:shadow-xl">
-                <div className={`mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-linear-to-br ${step.color}`}>
-                  <step.icon className="h-8 w-8 text-white" />
+            <div
+              key={step.title}
+              className="rounded-xl border border-border bg-background p-6"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <step.icon className="h-5 w-5" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900">{step.title}</h3>
-                <p className="mt-3 text-gray-600">{step.description}</p>
+                <span className="font-mono text-xs font-semibold text-muted-foreground">
+                  0{index + 1}
+                </span>
               </div>
+              <h3 className="mt-5 text-lg font-bold text-foreground">
+                {step.title}
+              </h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                {step.description}
+              </p>
             </div>
           ))}
         </div>

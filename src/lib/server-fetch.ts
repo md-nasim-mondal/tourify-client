@@ -1,51 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { getCookie, setCookie } from "@/services/auth/tokenHandlers";
 import { parse } from "cookie";
 import { envVariables } from "./env";
 
-// Define a custom options type to include our accessToken
 interface FetchOptions extends RequestInit {
   accessToken?: string;
 }
 
-class FetchError extends Error {
-  statusCode: number;
-  data: any;
-
-  constructor(message: string, statusCode: number, data: any) {
-    super(message);
-    this.statusCode = statusCode;
-    this.data = data;
-    this.name = "FetchError";
+const refreshAccessTokenPerRequest = async (): Promise<string | null> => {
+  const refreshToken = await getCookie("refreshToken");
+  if (!refreshToken) {
+    return null;
   }
-}
 
-let isRefreshing = false;
-let refreshPromise: Promise<string | null> | null = null;
-let failedQueue: Array<{
-  resolve: (token: string | null) => void;
-  reject: (error: Error) => void;
-}> = [];
-
-const processQueue = (error: Error | null, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
-
-const refreshAccessToken = async (): Promise<string | null> => {
   try {
-    const refreshToken = await getCookie("refreshToken");
-
-    if (!refreshToken) {
-      throw new Error("No refresh token available");
-    }
-
     const response = await fetch(
       `${envVariables.BASE_API_URL}/auth/refresh-token`,
       {
@@ -54,49 +21,46 @@ const refreshAccessToken = async (): Promise<string | null> => {
           "Content-Type": "application/json",
           Cookie: `refreshToken=${refreshToken}`,
         },
+        cache: "no-store",
       }
     );
 
-    // Verify response OK
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      console.error("Refresh token failed:", error);
-      await setCookie("accessToken", "", { maxAge: -1, path: "/" });
-      await setCookie("refreshToken", "", { maxAge: -1, path: "/" });
-      throw new Error(`Failed to refresh token: ${response.status}`);
+      await setCookie("accessToken", "", { maxAge: 0, path: "/" });
+      await setCookie("refreshToken", "", { maxAge: 0, path: "/" });
+      return null;
     }
 
     const result = await response.json();
     const setCookieHeaders = response.headers.getSetCookie();
-    let accessTokenObject: any = null;
+    const isProd = process.env.NODE_ENV === "production";
 
-    if (setCookieHeaders && setCookieHeaders.length > 0) {
-      setCookieHeaders.forEach((cookie: string) => {
-        const parsedCookie = parse(cookie);
-        if (parsedCookie["accessToken"]) {
-          accessTokenObject = parsedCookie;
-        }
-      });
+    for (const rawCookie of setCookieHeaders) {
+      const parsedCookie = parse(rawCookie);
+      if (parsedCookie.accessToken) {
+        await setCookie("accessToken", parsedCookie.accessToken, {
+          secure: isProd,
+          httpOnly: true,
+          maxAge: parseInt(parsedCookie["Max-Age"] || "", 10) || 60 * 15,
+          sameSite: isProd ? "none" : "lax",
+          path: parsedCookie.Path || "/",
+        });
+      }
+      if (parsedCookie.refreshToken) {
+        await setCookie("refreshToken", parsedCookie.refreshToken, {
+          secure: isProd,
+          httpOnly: true,
+          maxAge:
+            parseInt(parsedCookie["Max-Age"] || "", 10) || 60 * 60 * 24 * 7,
+          sameSite: isProd ? "none" : "lax",
+          path: parsedCookie.Path || "/",
+        });
+      }
     }
 
-    if (result.success && result.data?.accessToken && accessTokenObject) {
-      await setCookie("accessToken", accessTokenObject.accessToken, {
-        secure: true,
-        httpOnly: true,
-        maxAge: parseInt(accessTokenObject["Max-Age"]) || 1000 * 60 * 60 * 24,
-        sameSite: (accessTokenObject["SameSite"] as any) || "None",
-        path: accessTokenObject.Path || "/",
-      });
-
-      return result.data.accessToken;
-    }
-
-    throw new Error("Invalid refresh token response");
-  } catch (error) {
-    console.error("Token refresh error:", error);
-    await setCookie("accessToken", "", { maxAge: -1, path: "/" });
-    await setCookie("refreshToken", "", { maxAge: -1, path: "/" });
-    throw error;
+    return result?.data?.accessToken || null;
+  } catch {
+    return null;
   }
 };
 
@@ -107,91 +71,60 @@ const serverFetchHelper = async (
 ): Promise<Response> => {
   const { headers = {}, accessToken: optionsToken, ...restOptions } = options;
 
-  const makeRequest = async (token: string | null): Promise<Response> => {
-    const requestHeaders: Record<string, string> = {};
-    let requestBody: RequestInit["body"] = restOptions.body;
-    const finalRestOptions = { ...restOptions };
+  const requestHeaders: Record<string, string> = {};
+  let requestBody: RequestInit["body"] = restOptions.body;
 
-    Object.entries(headers).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
-        requestHeaders[key] = String(value);
-      }
-    });
-
-    if (token) {
-      requestHeaders["Authorization"] = `Bearer ${token}`;
-      requestHeaders["Cookie"] = `accessToken=${token}`;
+  Object.entries(headers as Record<string, string>).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      requestHeaders[key] = String(value);
     }
+  });
 
-    if (
-      !(requestBody instanceof FormData) &&
-      requestBody &&
-      !requestHeaders["Content-Type"]
-    ) {
-      requestHeaders["Content-Type"] = "application/json";
-    }
-
-    if (
-      requestHeaders["Content-Type"] === "application/json" &&
-      typeof requestBody === "object" &&
-      requestBody !== null &&
-      !(requestBody instanceof FormData)
-    ) {
-      requestBody = JSON.stringify(requestBody);
-    }
-
-    const response = await fetch(`${envVariables.BASE_API_URL}${endpoint}`, {
-      headers: requestHeaders,
-      body: requestBody,
-      ...finalRestOptions,
-    });
-
-    if (response.status === 401 && token && retryCount < 1) {
-      if (!isRefreshing) {
-        isRefreshing = true;
-        refreshPromise = refreshAccessToken()
-          .then((newToken) => {
-            processQueue(null, newToken);
-            return newToken;
-          })
-          .catch((error) => {
-            processQueue(error, null);
-            throw error;
-          })
-          .finally(() => {
-            isRefreshing = false;
-            refreshPromise = null;
-          });
-      }
-
-      return new Promise<Response>((resolve, reject) => {
-        failedQueue.push({
-          resolve: async (newToken) => {
-            if (newToken) {
-              try {
-                const retryResponse = await serverFetchHelper(
-                  endpoint,
-                  { ...options, accessToken: newToken },
-                  retryCount + 1
-                );
-                resolve(retryResponse);
-              } catch (retryError) {
-                reject(retryError as Error);
-              }
-            } else {
-              reject(new Error("Failed to refresh token"));
-            }
-          },
-          reject: (error) => reject(error),
-        });
-      });
-    }
-
-    return response;
-  };
+  const hasExplicitAuth = Boolean(
+    requestHeaders["Authorization"] || requestHeaders["authorization"]
+  );
 
   const token = optionsToken || (await getCookie("accessToken"));
-  return makeRequest(token);
+  if (token && !hasExplicitAuth) {
+    requestHeaders["Authorization"] = `Bearer ${token}`;
+    requestHeaders["Cookie"] = `accessToken=${token}`;
+  }
+
+  if (
+    !(requestBody instanceof FormData) &&
+    requestBody &&
+    !requestHeaders["Content-Type"]
+  ) {
+    requestHeaders["Content-Type"] = "application/json";
+  }
+
+  if (
+    requestHeaders["Content-Type"] === "application/json" &&
+    typeof requestBody === "object" &&
+    requestBody !== null &&
+    !(requestBody instanceof FormData)
+  ) {
+    requestBody = JSON.stringify(requestBody);
+  }
+
+  const response = await fetch(`${envVariables.BASE_API_URL}${endpoint}`, {
+    ...restOptions,
+    headers: requestHeaders,
+    body: requestBody,
+  });
+
+  if (response.status === 401 && token && !hasExplicitAuth && retryCount < 1) {
+    const newToken = await refreshAccessTokenPerRequest();
+    if (newToken) {
+      return serverFetchHelper(
+        endpoint,
+        { ...options, accessToken: newToken },
+        retryCount + 1
+      );
+    }
+  }
+
+  return response;
 };
 
 export const serverFetch = {

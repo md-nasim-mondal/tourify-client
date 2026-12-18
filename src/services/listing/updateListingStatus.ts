@@ -23,7 +23,10 @@ export const updateListingStatus = async (id: string, status: "ACTIVE" | "BLOCKE
     } else {
       return { success: false, message: result.message || "Failed to update status" };
     }
-  } catch (error: any) {
-    return { success: false, message: error.message };
+  } catch (error) {
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Failed to update status",
+    };
   }
 };

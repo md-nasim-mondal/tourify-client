@@ -1,14 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { envVariables } from "@/lib/env";
-import { cookies } from "next/headers";
-import { releasePayout } from "@/services/payment/payment.service";
+import { serverFetch } from "@/lib/server-fetch";
+import { releasePayout, refundPayment } from "@/services/payment/payment.service";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPaymentsPage() {
-  const token = (await cookies()).get("accessToken")?.value;
-  const res = await fetch(`${envVariables.BASE_API_URL}/payments?limit=200`, {
+  const res = await serverFetch.get(`/payments?limit=200`, {
     cache: "no-store",
-    headers: token ? { authorization: token } : undefined,
   });
   const json = await res.json();
   const payments: {
@@ -58,6 +56,15 @@ export default async function AdminPaymentsPage() {
                   className='rounded bg-black text-white px-3 py-1 text-sm'>
                   Download Receipt
                 </a>
+              )}
+              {p.status === "PAID" && (
+                <form action={refundPayment}>
+                  <input type='hidden' name='paymentId' value={p.id} />
+                  <input type='hidden' name='reason' value='Admin issued refund' />
+                  <button className='px-3 py-2 text-sm rounded bg-rose-600 text-white hover:bg-rose-700'>
+                    Refund
+                  </button>
+                </form>
               )}
               {p.status === "PAID" &&
                 p.booking?.status === "COMPLETED" &&

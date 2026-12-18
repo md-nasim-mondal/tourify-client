@@ -21,7 +21,10 @@ export const deleteListing = async (id: string) => {
     } else {
       return { success: false, message: result.message || "Failed to delete listing" };
     }
-  } catch (error: any) {
-    return { success: false, message: error.message };
+  } catch (error) {
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Failed to delete listing",
+    };
   }
 };

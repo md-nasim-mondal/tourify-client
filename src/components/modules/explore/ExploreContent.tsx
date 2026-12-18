@@ -1,13 +1,43 @@
-
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import TourList from "./TourList";
-import TourMap from "./TourMap";
 import { Map, List } from "lucide-react";
 
-export default function ExploreContent({ listingsData }: { listingsData: any }) {
+const TourMap = dynamic(() => import("./TourMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-130 w-full animate-pulse rounded-xl bg-muted/60" />
+  ),
+});
+
+export interface ExploreListing {
+  id: string;
+  title: string;
+  description: string;
+  location: string;
+  price: number;
+  images: string[];
+  duration: string;
+  maxGroupSize: number;
+  category: string;
+  averageRating: number;
+  totalReviews: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  guide: { name: string };
+}
+
+export default function ExploreContent({
+  listingsData,
+}: {
+  listingsData: {
+    data: ExploreListing[];
+    meta: { total: number; page: number; limit: number };
+  };
+}) {
   const [showMap, setShowMap] = useState(false);
 
   return (

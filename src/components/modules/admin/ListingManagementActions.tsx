@@ -15,7 +15,11 @@ import { toast } from "sonner";
 import { updateListingStatus } from "@/services/listing/updateListingStatus";
 import { deleteListing } from "@/services/listing/deleteListing";
 
-export default function ListingManagementActions({ listing }: { listing: any }) {
+export default function ListingManagementActions({
+  listing,
+}: {
+  listing: { id: string; status: string };
+}) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const handleStatusChange = async (newStatus: "ACTIVE" | "BLOCKED") => {

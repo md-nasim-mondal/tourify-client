@@ -1,10 +1,9 @@
-
 "use client";
-import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import "leaflet/dist/leaflet.css";
 
-// Fix Leaflet icon issue
+import { useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 
 const MapContainer = dynamic(
@@ -34,24 +33,56 @@ const icon = L.icon({
   shadowSize: [41, 41],
 });
 
-export default function TourMap({ listings }: { listings: any[] }) {
-  const [mounted, setMounted] = useState(false);
+interface MapListing {
+  id: string;
+  title: string;
+  location: string;
+  price: number;
+  latitude?: number | null;
+  longitude?: number | null;
+}
 
-  useEffect(() => {
-    setMounted(true);
-    // Fix global L issue if needed
-  }, []);
+const emptySubscribe = () => () => {};
 
-  if (!mounted) return <div className="h-[400px] w-full bg-gray-100 rounded-lg animate-pulse" />;
+export default function TourMap({ listings }: { listings: MapListing[] }) {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
-  // Default center (e.g., Dhaka) or calculate from listings
-  const center: [number, number] = [23.8103, 90.4125]; 
+  const mappableListings = listings.filter(
+    (l) =>
+      typeof l.latitude === "number" &&
+      typeof l.longitude === "number" &&
+      Number.isFinite(l.latitude) &&
+      Number.isFinite(l.longitude)
+  );
+
+  if (!mounted) {
+    return (
+      <div className="h-[420px] w-full rounded-xl bg-muted animate-pulse" />
+    );
+  }
+
+  if (mappableListings.length === 0) {
+    return (
+      <div className="flex h-[300px] w-full items-center justify-center rounded-xl border border-dashed border-border bg-card p-6 text-center text-sm text-muted-foreground">
+        No tours in the current filter set have map coordinates configured.
+      </div>
+    );
+  }
+
+  const center: [number, number] = [
+    mappableListings[0].latitude!,
+    mappableListings[0].longitude!,
+  ];
 
   return (
-    <div className="h-[400px] w-full rounded-lg overflow-hidden border">
+    <div className="h-[460px] w-full overflow-hidden rounded-xl border border-border">
       <MapContainer
         center={center}
-        zoom={6}
+        zoom={3}
         scrollWheelZoom={false}
         style={{ height: "100%", width: "100%" }}
       >
@@ -59,22 +90,31 @@ export default function TourMap({ listings }: { listings: any[] }) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {listings.map((listing) => {
-            // Mock coordinates if not present (In a real app, listing should have lat/lng)
-            // For demo, we'll randomize slightly around Dhaka if no location data
-            const lat =  23.8103 + (Math.random() - 0.5) * 2;
-            const lng = 90.4125 + (Math.random() - 0.5) * 2;
-            
-            return (
-                <Marker key={listing.id} position={[lat, lng]} icon={icon}>
-                    <Popup>
-                        <div className="text-sm font-semibold">{listing.title}</div>
-                        <div className="text-xs text-gray-500">{listing.location}</div>
-                        <div className="font-bold mt-1">${listing.price}</div>
-                    </Popup>
-                </Marker>
-            )
-        })}
+        {mappableListings.map((listing) => (
+          <Marker
+            key={listing.id}
+            position={[listing.latitude!, listing.longitude!]}
+            icon={icon}
+          >
+            <Popup>
+              <div className="space-y-1">
+                <div className="text-sm font-semibold">{listing.title}</div>
+                <div className="text-xs text-muted-foreground">
+                  {listing.location}
+                </div>
+                <div className="font-mono text-sm font-bold text-primary">
+                  ${listing.price}
+                </div>
+                <Link
+                  href={`/tours/${listing.id}`}
+                  className="inline-block text-xs font-medium text-primary underline"
+                >
+                  View Tour
+                </Link>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
       </MapContainer>
     </div>
   );

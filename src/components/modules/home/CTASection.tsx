@@ -3,58 +3,37 @@ import { ArrowRight } from "lucide-react";
 
 export default function CTASection() {
   return (
-    <section className='py-16 md:py-24'>
-      <div className='container mx-auto px-4'>
-        <div className='rounded-3xl bg-linear-to-r from-primary via-primary/90 to-secondary p-8 md:p-12'>
-          <div className='grid grid-cols-1 gap-8 md:grid-cols-2 md:items-center'>
-            <div>
-              <h2 className='text-3xl font-bold text-white md:text-4xl'>
-                Ready to Share Your City?
-              </h2>
-              <p className='mt-4 text-white/90'>
-                Join our community of passionate local guides and turn your
-                knowledge into income. Share your favorite spots, hidden gems,
-                and local stories with travelers from around the world.
+    <section className="py-16 md:py-20">
+      <div className="container mx-auto px-4">
+        <div className="rounded-2xl border border-border bg-slate-900 p-8 text-white md:p-12">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center">
+            <div className="md:col-span-8">
+              <p className="text-xs font-semibold uppercase tracking-wider text-teal-400">
+                For Local Experts
               </p>
-              <div className='mt-8 flex flex-wrap gap-4'>
-                <Link
-                  href='/register'
-                  className='inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-medium text-primary hover:bg-gray-100'>
-                  Become a Guide
-                  <ArrowRight className='h-5 w-5' />
-                </Link>
-                <Link
-                  href='/explore'
-                  className='inline-flex items-center gap-2 rounded-full border-2 border-white/30 px-6 py-3 font-medium text-white hover:bg-white/10'>
-                  Learn More
-                </Link>
-              </div>
+              <h2 className="mt-2 text-3xl font-bold md:text-4xl">
+                Share your city on your own schedule
+              </h2>
+              <p className="mt-3 max-w-2xl text-slate-300 leading-relaxed">
+                Publish small-group walking tours, manage group capacity per date,
+                verify your guide profile, and track bookings and payouts from one
+                dedicated dashboard.
+              </p>
             </div>
-            <div className='grid grid-cols-2 gap-4'>
-              <div className='space-y-4'>
-                <div className='rounded-2xl bg-white/20 p-6 backdrop-blur-sm'>
-                  <div className='text-3xl font-bold text-white'>$2,500+</div>
-                  <div className='mt-2 text-white/80'>
-                    Average Monthly Earnings
-                  </div>
-                </div>
-                <div className='rounded-2xl bg-white/20 p-6 backdrop-blur-sm'>
-                  <div className='text-3xl font-bold text-white'>Flexible</div>
-                  <div className='mt-2 text-white/80'>
-                    Choose Your Own Schedule
-                  </div>
-                </div>
-              </div>
-              <div className='space-y-4'>
-                <div className='rounded-2xl bg-white/20 p-6 backdrop-blur-sm'>
-                  <div className='text-3xl font-bold text-white'>24/7</div>
-                  <div className='mt-2 text-white/80'>Support & Training</div>
-                </div>
-                <div className='rounded-2xl bg-white/20 p-6 backdrop-blur-sm'>
-                  <div className='text-3xl font-bold text-white'>Global</div>
-                  <div className='mt-2 text-white/80'>Traveler Network</div>
-                </div>
-              </div>
+            <div className="flex flex-wrap gap-3 md:col-span-4 md:justify-end">
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+              >
+                Become a Guide
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/explore"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800"
+              >
+                Browse Tours
+              </Link>
             </div>
           </div>
         </div>

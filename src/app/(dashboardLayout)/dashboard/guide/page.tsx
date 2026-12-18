@@ -9,7 +9,7 @@ type Booking = {
   status: string;
   date: string;
   listing: { title: string };
-  user: { name: string; photo: string };
+  tourist: { name: string; photo: string };
 };
 
 export default async function GuideDashboardHomePage() {
@@ -87,15 +87,15 @@ export default async function GuideDashboardHomePage() {
                   className='border rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4'>
                   <div className='flex items-center gap-4'>
                     <Image
-                      src={b.user?.photo || "/default-avatar.png"}
-                      alt='User'
+                      src={b.tourist?.photo || "/default-avatar.png"}
+                      alt={b.tourist?.name || "Traveler"}
                       width={40}
                       height={40}
-                      className='w-10 h-10 rounded-full'
+                      className='w-10 h-10 rounded-full object-cover'
                     />
                     <div>
                       <p className='font-medium'>
-                        {b.user?.name || "A user"} booked:{" "}
+                        {b.tourist?.name || "A traveler"} booked:{" "}
                         <span className='font-semibold'>
                           {b.listing?.title}
                         </span>

@@ -17,13 +17,13 @@ import ReviewCard from "@/components/modules/reviews/ReviewCard";
 import { notFound } from "next/navigation";
 
 interface ProfilePageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 const ProfilePage = async ({ params }: ProfilePageProps) => {
-  const { id } = params;
+  const { id } = await params;
 
   let user;
   try {
