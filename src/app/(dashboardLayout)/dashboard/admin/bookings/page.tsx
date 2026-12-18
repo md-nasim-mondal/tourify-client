@@ -1,26 +1,22 @@
-import { envVariables } from "@/lib/env";
-import { cookies } from "next/headers";
+import { serverFetch } from "@/lib/server-fetch";
+import { revalidatePath } from "next/cache";
 export const dynamic = "force-dynamic";
 
 async function updateBookingStatusAction(id: string, formData: FormData) {
   "use server";
-  const token = (await cookies()).get("accessToken")?.value;
   const status = String(formData.get("status") || "CANCELLED");
-  if (!token) return;
-  await fetch(`${envVariables.BASE_API_URL}/bookings/${id}/status`, {
-    method: "PATCH",
-    headers: { "content-type": "application/json", authorization: token },
+  await serverFetch.patch(`/bookings/${id}/status`, {
+    headers: { "content-type": "application/json" },
     body: JSON.stringify({ status }),
   });
+  revalidatePath("/dashboard/admin/bookings");
 }
 
 export default async function AdminBookingsPage() {
-  const token = (await cookies()).get("accessToken")?.value;
-  const res = await fetch(`${envVariables.BASE_API_URL}/bookings?limit=50`, {
+  const res = await serverFetch.get(`/bookings?limit=50`, {
     cache: "no-store",
-    headers: token ? { authorization: token } : undefined,
   });
-  const json = await res.json();
+  const json = res.ok ? await res.json().catch(() => null) : null;
   const bookings: { id: string; status: string; listing: { title: string } }[] = json?.data || [];
 
   return (
