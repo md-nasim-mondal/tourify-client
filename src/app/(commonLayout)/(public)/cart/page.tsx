@@ -1,11 +1,5 @@
-import { Metadata } from 'next';
-import CartClient from './CartClient';
-
-export const metadata: Metadata = {
-  title: 'Shopping Cart - Tourify',
-  description: 'Review your selected tours and checkout.',
-};
+import { redirect } from "next/navigation";
 
 export default function CartPage() {
-  return <CartClient />;
+  redirect("/dashboard/tourist/wishlist");
 }

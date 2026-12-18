@@ -10,7 +10,7 @@ import {
     ListChecks,
     CalendarCheck, Users,
     Globe,
-    Star, Menu, CreditCard
+    Star, Menu, CreditCard, Heart
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -65,6 +65,12 @@ export default function AppSidebar() {
       href: "/dashboard/tourist/reviews",
       label: "My Reviews",
       icon: Star,
+      roles: ["TOURIST"],
+    },
+    {
+      href: "/dashboard/tourist/wishlist",
+      label: "Saved Tours",
+      icon: Heart,
       roles: ["TOURIST"],
     },
     {

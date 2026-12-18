@@ -1,40 +1,57 @@
 import Link from "next/link";
-import { Utensils, Castle, Mountain, Palette, Moon, ShoppingBag } from "lucide-react";
+import {
+  Utensils,
+  Castle,
+  Mountain,
+  Palette,
+  Moon,
+  ShoppingBag,
+  Trees,
+  Camera,
+  Landmark,
+} from "lucide-react";
 
 const categories = [
-  { icon: Utensils, name: "Food & Drink", count: 1245, color: "bg-red-500" },
-  { icon: Castle, name: "History & Culture", count: 892, color: "bg-amber-500" },
-  { icon: Mountain, name: "Adventure", count: 567, color: "bg-emerald-500" },
-  { icon: Palette, name: "Art & Photography", count: 432, color: "bg-purple-500" },
-  { icon: Moon, name: "Nightlife", count: 321, color: "bg-blue-500" },
-  { icon: ShoppingBag, name: "Shopping", count: 278, color: "bg-pink-500" },
+  { icon: Utensils, name: "Food", label: "Food & Culinary" },
+  { icon: Castle, name: "History", label: "History & Heritage" },
+  { icon: Landmark, name: "Cultural", label: "Cultural Walks" },
+  { icon: Camera, name: "Photography", label: "Photography" },
+  { icon: Palette, name: "Art", label: "Art & Craft" },
+  { icon: Mountain, name: "Adventure", label: "Adventure" },
+  { icon: Trees, name: "Nature", label: "Nature" },
+  { icon: Moon, name: "Nightlife", label: "Nightlife" },
+  { icon: ShoppingBag, name: "Shopping", label: "Local Markets" },
 ];
 
 export default function Categories() {
   return (
-    <section className="py-16 md:py-24 bg-linear-to-b from-gray-50 to-white">
+    <section className="py-16 md:py-20 border-b border-border">
       <div className="container mx-auto px-4">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold text-gray-900 md:text-4xl">
-            Explore by <span className="text-primary">Category</span>
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            Interests
+          </p>
+          <h2 className="mt-1 text-3xl font-bold text-foreground md:text-4xl">
+            Browse by theme
           </h2>
-          <p className="mt-4 text-gray-600">
-            Find tours that match your interests
+          <p className="mt-2 text-muted-foreground">
+            Filter live tours across our supported experience categories.
           </p>
         </div>
-        
-        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6 mb-12">
+
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {categories.map((category) => (
             <Link
               key={category.name}
               href={`/explore?category=${encodeURIComponent(category.name)}`}
-              className="group rounded-2xl bg-white p-6 text-center shadow-lg transition-all hover:shadow-xl hover:-translate-y-1 border border-gray-100"
+              className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50"
             >
-              <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${category.color} text-white shadow-md`}>
-                <category.icon className="h-8 w-8" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <category.icon className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 font-semibold text-gray-900 group-hover:text-primary transition-colors">{category.name}</h3>
-              <p className="mt-2 text-sm text-gray-500">{category.count.toLocaleString()} tours</p>
+              <span className="text-sm font-semibold text-foreground">
+                {category.label}
+              </span>
             </Link>
           ))}
         </div>

@@ -7,7 +7,31 @@ import TourList from "./TourList";
 import TourMap from "./TourMap";
 import { Map, List } from "lucide-react";
 
-export default function ExploreContent({ listingsData }: { listingsData: any }) {
+export interface ExploreListing {
+  id: string;
+  title: string;
+  description: string;
+  location: string;
+  price: number;
+  images: string[];
+  duration: string;
+  maxGroupSize: number;
+  category: string;
+  averageRating: number;
+  totalReviews: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  guide: { name: string };
+}
+
+export default function ExploreContent({
+  listingsData,
+}: {
+  listingsData: {
+    data: ExploreListing[];
+    meta: { total: number; page: number; limit: number };
+  };
+}) {
   const [showMap, setShowMap] = useState(false);
 
   return (

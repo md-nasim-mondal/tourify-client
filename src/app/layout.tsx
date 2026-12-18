@@ -1,28 +1,31 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
-import { I18nProvider } from "@/context/i18n";
 import LoginSuccessToast from "@/components/modules/auth/LoginSuccessToast";
 import LogoutSuccessToast from "@/components/modules/auth/LogoutSuccessToast";
 import { Suspense } from "react";
-import { CartProvider } from "@/context/CartContext";
 import { UserProvider } from "@/context/UserContext";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Local Guide Platform",
+  title: "Tourify — Authentic Local Experiences & Verified Guides",
   description:
-    "Connects travelers with passionate local experts for authentic, personalized experiences.",
+    "Discover vetted local guides, real-time tour availability, and thoughtfully planned city experiences worldwide.",
 };
 
 export default function RootLayout({
@@ -31,22 +34,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en' suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <I18nProvider>
-          <UserProvider>
-            <CartProvider>
-              {children}
-              <Toaster richColors position='top-right' />
-              <Suspense fallback={null}>
-                <LoginSuccessToast />
-              </Suspense>
-              <Suspense fallback={null}>
-                <LogoutSuccessToast />
-              </Suspense>
-            </CartProvider>
-          </UserProvider>
-        </I18nProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} antialiased`}
+      >
+        <UserProvider>
+          {children}
+          <Toaster richColors position="top-right" />
+          <Suspense fallback={null}>
+            <LoginSuccessToast />
+          </Suspense>
+          <Suspense fallback={null}>
+            <LogoutSuccessToast />
+          </Suspense>
+        </UserProvider>
       </body>
     </html>
   );

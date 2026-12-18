@@ -1,198 +1,127 @@
 import Link from "next/link";
-import {
-  Facebook,
-  Twitter,
-  Instagram,
-  Youtube,
-  MapPin,
-  Mail,
-  Phone,
-} from "lucide-react";
+import { MapPin, Mail } from "lucide-react";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className='bg-linear-to-b from-gray-900 to-gray-950 text-white'>
-      <div className='container mx-auto px-4 py-12'>
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8'>
-          {/* Company Info */}
-          <div className='space-y-4'>
-            <Link href='/' className='flex items-center gap-2'>
-              <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-linear-to-br from-primary to-secondary'>
-                <MapPin className='h-6 w-6 text-white' />
+    <footer className="border-t border-border bg-slate-950 text-slate-300">
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-4">
+            <Link href="/" className="flex items-center gap-2 text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+                <MapPin className="h-4 w-4 text-white" />
               </div>
-              <span className='text-xl font-bold'>
-                <span className='text-primary'>Tour</span>ify
-              </span>
+              <span className="text-lg font-bold">Tourify</span>
             </Link>
-            <p className='text-gray-300 text-sm'>
-              Connecting travelers with passionate local experts for authentic,
-              personalized experiences worldwide.
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Connecting travelers with vetted local experts for small-group
+              experiences, real-time availability, and transparent bookings.
             </p>
-            <div className='flex gap-4'>
-              <a
-                href='#'
-                className='text-gray-400 hover:text-white transition-colors'
-                aria-label='Facebook'>
-                <Facebook className='h-5 w-5' />
-              </a>
-              <a
-                href='#'
-                className='text-gray-400 hover:text-white transition-colors'
-                aria-label='Twitter'>
-                <Twitter className='h-5 w-5' />
-              </a>
-              <a
-                href='#'
-                className='text-gray-400 hover:text-white transition-colors'
-                aria-label='Instagram'>
-                <Instagram className='h-5 w-5' />
-              </a>
-              <a
-                href='#'
-                className='text-gray-400 hover:text-white transition-colors'
-                aria-label='YouTube'>
-                <Youtube className='h-5 w-5' />
-              </a>
-            </div>
           </div>
 
-          {/* Quick Links */}
           <div>
-            <h3 className='font-semibold text-lg mb-4'>Quick Links</h3>
-            <ul className='space-y-2'>
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+              Marketplace
+            </h3>
+            <ul className="space-y-2.5 text-sm">
               <li>
-                <Link
-                  href='/tours'
-                  className='text-gray-300 hover:text-white transition-colors'>
+                <Link href="/explore" className="hover:text-white">
                   Explore Tours
                 </Link>
               </li>
               <li>
-                <Link
-                  href='/guides'
-                  className='text-gray-300 hover:text-white transition-colors'>
-                  Find Guides
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href='/destinations'
-                  className='text-gray-300 hover:text-white transition-colors'>
+                <Link href="/destinations" className="hover:text-white">
                   Destinations
                 </Link>
               </li>
               <li>
-                <Link
-                  href='/become-guide'
-                  className='text-gray-300 hover:text-white transition-colors'>
+                <Link href="/register" className="hover:text-white">
                   Become a Guide
                 </Link>
               </li>
               <li>
-                <Link
-                  href='/about'
-                  className='text-gray-300 hover:text-white transition-colors'>
-                  About Us
+                <Link href="/about" className="hover:text-white">
+                  About Tourify
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Categories */}
           <div>
-            <h3 className='font-semibold text-lg mb-4'>Categories</h3>
-            <ul className='space-y-2'>
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+              Categories
+            </h3>
+            <ul className="space-y-2.5 text-sm">
               <li>
-                <Link
-                  href='/tours?category=food'
-                  className='text-gray-300 hover:text-white transition-colors'>
-                  Food Tours
+                <Link href="/explore?category=Food" className="hover:text-white">
+                  Food & Culinary
                 </Link>
               </li>
               <li>
                 <Link
-                  href='/tours?category=history'
-                  className='text-gray-300 hover:text-white transition-colors'>
-                  Historical Tours
+                  href="/explore?category=History"
+                  className="hover:text-white"
+                >
+                  History & Heritage
                 </Link>
               </li>
               <li>
                 <Link
-                  href='/tours?category=adventure'
-                  className='text-gray-300 hover:text-white transition-colors'>
-                  Adventure
+                  href="/explore?category=Cultural"
+                  className="hover:text-white"
+                >
+                  Cultural Walks
                 </Link>
               </li>
               <li>
                 <Link
-                  href='/tours?category=art'
-                  className='text-gray-300 hover:text-white transition-colors'>
-                  Art & Culture
+                  href="/explore?category=Photography"
+                  className="hover:text-white"
+                >
+                  Photography
                 </Link>
               </li>
               <li>
-                <Link
-                  href='/tours?category=nightlife'
-                  className='text-gray-300 hover:text-white transition-colors'>
-                  Nightlife
+                <Link href="/explore?category=Art" className="hover:text-white">
+                  Art & Craft
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Contact Info */}
           <div>
-            <h3 className='font-semibold text-lg mb-4'>Contact Us</h3>
-            <div className='space-y-3'>
-              <div className='flex items-center gap-3'>
-                <Mail className='h-5 w-5 text-primary' />
-                <span className='text-gray-300'>support@tourify.com</span>
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+              Support
+            </h3>
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center gap-2 text-slate-400">
+                <Mail className="h-4 w-4 text-primary" />
+                <span>support@tourify.com</span>
               </div>
-              <div className='flex items-center gap-3'>
-                <Phone className='h-5 w-5 text-primary' />
-                <span className='text-gray-300'>+1 (555) 123-4567</span>
-              </div>
-            </div>
-            <div className='mt-6 p-4 bg-gray-800/50 rounded-lg'>
-              <p className='text-sm text-gray-300'>
-                Ready to explore? Find your perfect local guide today!
+              <p className="text-slate-400">
+                Need help with a booking or guide verification?
               </p>
               <Link
-                href='/tours'
-                className='inline-block mt-3 px-4 py-2 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary/90 transition-colors'>
-                Start Exploring
+                href="/contact"
+                className="inline-block rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
+              >
+                Contact Support
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className='mt-12 pt-8 border-t border-gray-800'>
-          <div className='flex flex-col md:flex-row justify-between items-center gap-4'>
-            <p className='text-gray-400 text-sm'>
-              © {currentYear}{" "}
-              <span className='text-primary font-semibold'>Tourify</span>. All
-              rights reserved.
-            </p>
-            <div className='flex gap-6 text-sm text-gray-400'>
-              <Link
-                href='/privacy'
-                className='hover:text-white transition-colors'>
-                Privacy Policy
-              </Link>
-              <Link
-                href='/terms'
-                className='hover:text-white transition-colors'>
-                Terms of Service
-              </Link>
-              <Link
-                href='/cookies'
-                className='hover:text-white transition-colors'>
-                Cookie Policy
-              </Link>
-            </div>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
+          <p>© {currentYear} Tourify. All rights reserved.</p>
+          <div className="flex gap-6">
+            <Link href="/about" className="hover:text-slate-300">
+              About
+            </Link>
+            <Link href="/contact" className="hover:text-slate-300">
+              Support
+            </Link>
           </div>
         </div>
       </div>
