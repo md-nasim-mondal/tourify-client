@@ -49,20 +49,8 @@ export default function TourList({ listingsData }: TourListProps) {
   if (!tours || tours.length === 0) {
     return (
       <div className='flex flex-col items-center justify-center py-20 text-center animate-in fade-in zoom-in duration-500'>
-        <div className="relative h-40 w-40 mb-6 opacity-80 hover:opacity-100 transition-opacity">
-            <Image 
-               src="/placeholder-empty.png" 
-               alt="No tours found" 
-               fill 
-               className="object-contain"
-               onError={(e) => {
-                  // Fallback if image missing
-                  e.currentTarget.style.display = 'none';
-               }}
-            />
-            <div className="absolute inset-0 flex items-center justify-center">
-               <span className="text-6xl">🔍</span>
-            </div>
+        <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-muted/60 text-4xl">
+          <span role="img" aria-label="Search">🔍</span>
         </div>
         <h3 className='text-2xl font-bold text-foreground'>No tours found</h3>
         <p className='mt-2 text-muted-foreground max-w-md'>
