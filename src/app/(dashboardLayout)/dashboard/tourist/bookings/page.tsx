@@ -15,7 +15,7 @@ import Image from "next/image";
 
 type Booking = {
   id: string;
-  status: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
+  status: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "EXPIRED";
   date: string;
   alreadyReviewed?: boolean;
   listing: {
@@ -34,6 +34,7 @@ const statusColors = {
   CONFIRMED: "bg-blue-500",
   CANCELLED: "bg-red-500",
   COMPLETED: "bg-green-500",
+  EXPIRED: "bg-slate-500",
 };
 
 export default async function TouristBookingsPage() {
@@ -46,13 +47,15 @@ export default async function TouristBookingsPage() {
     (b) =>
       new Date(b.date) >= now &&
       b.status !== "CANCELLED" &&
-      b.status !== "COMPLETED"
+      b.status !== "COMPLETED" &&
+      b.status !== "EXPIRED"
   );
   const pastBookings = bookings.filter(
     (b) =>
       new Date(b.date) < now ||
       b.status === "CANCELLED" ||
-      b.status === "COMPLETED"
+      b.status === "COMPLETED" ||
+      b.status === "EXPIRED"
   );
 
   const renderBookingCard = (booking: Booking) => (

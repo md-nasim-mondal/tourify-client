@@ -7,6 +7,7 @@ const DEMO_PASSWORD = process.env.E2E_DEMO_PASSWORD || "";
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "";
 
 async function loginAs(page: import("@playwright/test").Page, email: string, password: string) {
+  await page.context().clearCookies();
   await page.goto("/login");
   await page.fill("#email", email);
   await page.fill("#password", password);
@@ -84,5 +85,81 @@ test.describe("Tourify End-to-End Journeys", () => {
 
     await page.goto("/dashboard/admin/audit-logs");
     await expect(page.getByRole("heading", { name: /Audit Logs/i })).toBeVisible();
+  });
+
+  test("6. Full booking journey: Traveler request -> Guide accept -> Stripe checkout initiation -> Admin view", async ({ page }) => {
+    test.skip(!DEMO_PASSWORD || !ADMIN_PASSWORD, "E2E passwords not set");
+
+    // 1. Traveler logs in, explores, and opens a tour
+    await loginAs(page, TOURIST_EMAIL, DEMO_PASSWORD);
+    await page.waitForURL(/\/dashboard\/tourist/);
+
+    await page.goto("/explore?searchTerm=Lisbon");
+    const tourCardLink = page.locator('a[href^="/tours/"]').first();
+    await expect(tourCardLink).toBeVisible();
+    await tourCardLink.click();
+    await expect(page).toHaveURL(/\/tours\//);
+
+    // 2. Pick a future date in the next month so it's never in the past or blocked
+    await page.getByRole("button", { name: /Pick a date/i }).click();
+    await page.waitForTimeout(250);
+    const nextMonthBtn = page.locator('[data-slot="popover-content"] button[aria-label*="Next"], [data-slot="popover-content"] button.rdp-button_next').first();
+    if (await nextMonthBtn.isVisible().catch(() => false)) {
+      await nextMonthBtn.click();
+      await page.waitForTimeout(200);
+    }
+    const dayBtn = page.locator('[data-slot="popover-content"] table button:not([disabled])').nth(14);
+    await dayBtn.click({ force: true });
+
+    await page.getByRole("button", { name: /Request Booking/i }).click();
+    await page.waitForURL(/\/dashboard\/tourist\/bookings/);
+    await expect(page.getByText("PENDING").first()).toBeVisible();
+
+    // 3. Guide logs in and accepts the pending booking
+    await loginAs(page, GUIDE_EMAIL, DEMO_PASSWORD);
+    await page.waitForURL(/\/dashboard\/guide/);
+    await page.goto("/dashboard/guide/bookings");
+    const acceptBtn = page.getByRole("button", { name: /^Accept$/i }).first();
+    await expect(acceptBtn).toBeVisible();
+    await acceptBtn.click();
+    await expect(page.getByText(/CONFIRMED/i).first()).toBeVisible();
+
+    // 4. Traveler returns to bookings and opens Stripe payment page
+    await loginAs(page, TOURIST_EMAIL, DEMO_PASSWORD);
+    await page.waitForURL(/\/dashboard\/tourist/);
+    await page.goto("/dashboard/tourist/bookings");
+    const payNowLink = page.getByRole("link", { name: /Pay Now/i }).first();
+    await expect(payNowLink).toBeVisible();
+    await payNowLink.click();
+    await page.waitForURL(/\/dashboard\/tourist\/payments\//);
+    await expect(page.getByRole("button", { name: /Pay|Stripe|Checkout/i }).first()).toBeVisible();
+
+    // 5. Admin inspects bookings & payments
+    await loginAs(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+    await page.waitForURL(/\/dashboard\/admin/);
+    await page.goto("/dashboard/admin/bookings");
+    await expect(page.locator("h1")).toBeVisible();
+    await page.goto("/dashboard/admin/payments");
+    await expect(page.locator("h1")).toBeVisible();
+  });
+
+  test("7. Responsive UI QA at 1440px, 768px, and 390px viewports", async ({ page }) => {
+    const viewports = [
+      { name: "desktop", width: 1440, height: 900 },
+      { name: "tablet", width: 768, height: 1024 },
+      { name: "mobile", width: 390, height: 844 },
+    ];
+    const routes = ["/", "/explore", "/planner", "/about"];
+
+    for (const vp of viewports) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      for (const route of routes) {
+        await page.goto(route);
+        const overflow = await page.evaluate(() => {
+          return document.documentElement.scrollWidth - window.innerWidth;
+        });
+        expect(overflow, `Horizontal overflow on ${route} at ${vp.name} (${vp.width}px)`).toBeLessThanOrEqual(2);
+      }
+    }
   });
 });

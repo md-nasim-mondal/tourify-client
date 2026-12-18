@@ -92,7 +92,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="hidden items-center gap-7 md:flex">
+          <div className="hidden items-center gap-7 lg:flex">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -108,7 +108,7 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 lg:flex">
             {userInfo?.role === "TOURIST" && (
               <Link
                 href="/dashboard/tourist/wishlist"
@@ -186,7 +186,7 @@ export default function Navbar() {
           </div>
 
           <button
-            className="p-2 text-muted-foreground hover:text-primary md:hidden"
+            className="p-2 text-muted-foreground hover:text-primary lg:hidden"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label="Toggle Menu"
           >
@@ -199,7 +199,7 @@ export default function Navbar() {
         </div>
 
         {isMenuOpen && (
-          <div className="border-t border-border py-4 md:hidden">
+          <div className="border-t border-border py-4 lg:hidden">
             <div className="space-y-3">
               {navLinks.map((link) => (
                 <Link
