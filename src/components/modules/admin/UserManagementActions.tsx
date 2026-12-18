@@ -59,10 +59,10 @@ export default function UserManagementActions({ user }: UserManagementActionsPro
     };
 
     return (
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-start gap-3">
             <div className="flex items-center gap-2">
                 <Select value={role} onValueChange={setRole}>
-                    <SelectTrigger className="w-[140px]">
+                    <SelectTrigger className="w-[156px]">
                         <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
                     <SelectContent>

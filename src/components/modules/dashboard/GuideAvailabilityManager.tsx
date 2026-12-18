@@ -68,7 +68,7 @@ export default function GuideAvailabilityManager({
         className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row sm:items-end gap-4"
       >
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-700" htmlFor="availability-date">
+          <label className="block text-sm font-medium text-slate-700" htmlFor="availability-date">
             Select Date
           </label>
           <Input
@@ -82,7 +82,7 @@ export default function GuideAvailabilityManager({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-700" htmlFor="availability-mode">
+          <label className="block text-sm font-medium text-slate-700" htmlFor="availability-mode">
             Status
           </label>
           <select
