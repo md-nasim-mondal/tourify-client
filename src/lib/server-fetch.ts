@@ -26,8 +26,12 @@ const refreshAccessTokenPerRequest = async (): Promise<string | null> => {
     );
 
     if (!response.ok) {
-      await setCookie("accessToken", "", { maxAge: 0, path: "/" });
-      await setCookie("refreshToken", "", { maxAge: 0, path: "/" });
+      try {
+        await setCookie("accessToken", "", { maxAge: 0, path: "/" });
+        await setCookie("refreshToken", "", { maxAge: 0, path: "/" });
+      } catch {
+        // Ignore in Server Components where cookies are read-only
+      }
       return null;
     }
 
@@ -37,24 +41,28 @@ const refreshAccessTokenPerRequest = async (): Promise<string | null> => {
 
     for (const rawCookie of setCookieHeaders) {
       const parsedCookie = parse(rawCookie);
-      if (parsedCookie.accessToken) {
-        await setCookie("accessToken", parsedCookie.accessToken, {
-          secure: isProd,
-          httpOnly: true,
-          maxAge: parseInt(parsedCookie["Max-Age"] || "", 10) || 60 * 15,
-          sameSite: isProd ? "none" : "lax",
-          path: parsedCookie.Path || "/",
-        });
-      }
-      if (parsedCookie.refreshToken) {
-        await setCookie("refreshToken", parsedCookie.refreshToken, {
-          secure: isProd,
-          httpOnly: true,
-          maxAge:
-            parseInt(parsedCookie["Max-Age"] || "", 10) || 60 * 60 * 24 * 7,
-          sameSite: isProd ? "none" : "lax",
-          path: parsedCookie.Path || "/",
-        });
+      try {
+        if (parsedCookie.accessToken) {
+          await setCookie("accessToken", parsedCookie.accessToken, {
+            secure: isProd,
+            httpOnly: true,
+            maxAge: parseInt(parsedCookie["Max-Age"] || "", 10) || 60 * 15,
+            sameSite: isProd ? "none" : "lax",
+            path: parsedCookie.Path || "/",
+          });
+        }
+        if (parsedCookie.refreshToken) {
+          await setCookie("refreshToken", parsedCookie.refreshToken, {
+            secure: isProd,
+            httpOnly: true,
+            maxAge:
+              parseInt(parsedCookie["Max-Age"] || "", 10) || 60 * 60 * 24 * 7,
+            sameSite: isProd ? "none" : "lax",
+            path: parsedCookie.Path || "/",
+          });
+        }
+      } catch {
+        // Ignore in Server Components where cookies are read-only
       }
     }
 
@@ -107,11 +115,19 @@ const serverFetchHelper = async (
     requestBody = JSON.stringify(requestBody);
   }
 
-  const response = await fetch(`${envVariables.BASE_API_URL}${endpoint}`, {
-    ...restOptions,
-    headers: requestHeaders,
-    body: requestBody,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${envVariables.BASE_API_URL}${endpoint}`, {
+      ...restOptions,
+      headers: requestHeaders,
+      body: requestBody,
+    });
+  } catch {
+    return new Response(
+      JSON.stringify({ success: false, message: "Backend service unavailable", data: null }),
+      { status: 503, headers: { "Content-Type": "application/json" } }
+    );
+  }
 
   if (response.status === 401 && token && !hasExplicitAuth && retryCount < 1) {
     const newToken = await refreshAccessTokenPerRequest();
