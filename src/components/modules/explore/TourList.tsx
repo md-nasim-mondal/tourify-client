@@ -82,9 +82,9 @@ export default function TourList({ listingsData }: TourListProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-        {tours.map((tour) => (
+        {tours.map((tour, index) => (
           <div key={tour.id} className="h-full">
-            <ListingCard listing={tour} />
+            <ListingCard listing={tour} priority={index < 3} />
           </div>
         ))}
       </div>

@@ -40,13 +40,10 @@ type ListingCardProps = {
       bookings?: number;
     };
   };
+  priority?: boolean;
 };
 
-export default function ListingCard({ listing }: ListingCardProps) {
-  const img =
-    listing?.images && listing?.images?.length > 0
-      ? listing?.images?.[0]
-      : "/placeholder-tour.jpg";
+export default function ListingCard({ listing, priority = false }: ListingCardProps) {
   const title = listing?.title || "Untitled Tour";
   const location = listing?.location || "Unknown";
   const price = listing?.price ? `$${listing?.price}` : "—";
@@ -66,6 +63,8 @@ export default function ListingCard({ listing }: ListingCardProps) {
             src={listing?.images?.[0] || "https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?q=80&w=1000&auto=format&fit=crop"}
             alt={title}
             fill
+            loading={priority ? "eager" : undefined}
+            priority={priority}
             className='object-cover transition-transform duration-700 group-hover:scale-110'
             sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
           />
