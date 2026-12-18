@@ -2,10 +2,17 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import TourList from "./TourList";
-import TourMap from "./TourMap";
 import { Map, List } from "lucide-react";
+
+const TourMap = dynamic(() => import("./TourMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[520px] w-full animate-pulse rounded-xl bg-muted/60" />
+  ),
+});
 
 export interface ExploreListing {
   id: string;
