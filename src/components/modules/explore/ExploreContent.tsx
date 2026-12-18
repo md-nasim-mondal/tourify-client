@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -10,7 +9,7 @@ import { Map, List } from "lucide-react";
 const TourMap = dynamic(() => import("./TourMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-[520px] w-full animate-pulse rounded-xl bg-muted/60" />
+    <div className="h-130 w-full animate-pulse rounded-xl bg-muted/60" />
   ),
 });
 
